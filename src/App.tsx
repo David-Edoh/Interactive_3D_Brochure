@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
-import VoiceSculpture from './VoiceSculpture'
+import ClarityPortal from './ClarityPortal'
 
 const stops = [0, 1]
 export default function App() {
@@ -22,7 +22,7 @@ export default function App() {
  <section onWheel={e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&rail.current)rail.current.scrollLeft+=e.deltaX}} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchMove={e=>{if(rail.current){const x=e.touches[0].clientX;rail.current.scrollLeft+=(touch.current-x)*3;touch.current=x}}} className={'stage '+(second?'resolved':'')+(quiet?' quiet':'')} aria-label="Interactive comparison of two executive responses">
  <div className="architecture" aria-hidden="true"><div/><div/><div/><div/><div/></div>
  <div className="stage-head"><span>COMPETITIVIA</span><span>Fictional scenario · Illustrative conversation</span></div>
- <div className="intro"><p className="eyebrow">{second?'03 / Before and after':'02 / The moment'}</p><h1>{second?<>Same question.<br/>A clearer position.</>:<>You know your subject.<br/>Then the question lands.</>}</h1><p className="deck">{second?'A decision. A reason. A constraint. See what changes when you rehearse.':'Practise for the moment when your English needs to match your expertise.'}</p><VoiceSculpture progress={progress} quiet={quiet}/></div>
+ <div className="intro"><p className="eyebrow">{second?'03 / Before and after':'02 / The moment'}</p><h1>{second?<>Same question.<br/>A clearer position.</>:<>You know your subject.<br/>Then the question lands.</>}</h1><p className="deck">{second?'A decision. A reason. A constraint. See what changes when you rehearse.':'Practise for the moment when your English needs to match your expertise.'}</p><ClarityPortal progress={progress} quiet={quiet}/></div>
  <div className="conversation">
  <div className="speaker"><span className="speaker-symbol" aria-hidden="true">i</span><div><strong>Isidore</strong><span>As a challenging stakeholder</span></div><span className="same">Same objection</span></div>
  <blockquote className="objection">“I’m not convinced.<br/>Why launch in phases now?”</blockquote>
