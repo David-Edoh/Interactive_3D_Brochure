@@ -58,7 +58,7 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const start=Float32Array.from(g.attributes.position.array),end=Float32Array.from(target.attributes.position.array);target.dispose()
  const mat=new THREE.MeshPhysicalMaterial({color:0x17344b,metalness:.15,roughness:.018,transparent:true,opacity:.58,transmission:.35,thickness:.28,ior:1.65,specularIntensity:1,attenuationColor:new THREE.Color(0x8ec6e8),attenuationDistance:5,clearcoat:1,clearcoatRoughness:.008,envMapIntensity:2})
  const mesh=new THREE.Mesh(g,mat);scene.add(mesh)
- const edge=new THREE.LineSegments(new THREE.EdgesGeometry(g,24),new THREE.LineBasicMaterial({color:0xb8e6ff,transparent:true,opacity:.42}));mesh.add(edge)
+ const edge=new THREE.LineSegments(new THREE.EdgesGeometry(g,24),new THREE.LineBasicMaterial({color:0xb8e6ff,transparent:true,opacity:.21}));mesh.add(edge)
  const label=document.createElement('div');label.className='glass-label';const text=new CSS3DObject(label);text.scale.setScalar(.004);textScene.add(text)
  return {mesh,edge,label,text,start,end}
  })
