@@ -9,15 +9,12 @@ export default function App() {
  const touch=useRef(0)
  const [progress,setProgress]=useState(0)
  const [quiet,setQuiet]=useState(false)
- const [contents,setContents]=useState(false)
  const second=progress>.35
  const phase=quiet?(second?1:0):Math.min(1,Math.max(0,(progress-.15)/.8))
  const go=(n:number)=>rail.current?.scrollTo({left:n*(rail.current.scrollWidth-rail.current.clientWidth),behavior:quiet?'instant':'smooth'})
  useEffect(()=>{const m=matchMedia('(prefers-reduced-motion: reduce)');setQuiet(m.matches);const f=()=>setQuiet(m.matches);m.addEventListener('change',f);return()=>m.removeEventListener('change',f)},[])
  useEffect(()=>{const el=rail.current;if(!el)return;let timer:ReturnType<typeof setTimeout>;const onScroll=()=>{const p=el.scrollLeft/(el.scrollWidth-el.clientWidth);setProgress(p);clearTimeout(timer);timer=setTimeout(()=>{const nearest=p>=.5?1:0; if(Math.abs(p-nearest)>.002)go(nearest)},220)};el.addEventListener('scroll',onScroll);return()=>{el.removeEventListener('scroll',onScroll);clearTimeout(timer)}},[quiet])
- return <><header><a className="brand" href="https://isidoreai.com/lead-with-isidore/en?page=1">Lead<span>with Isidore™</span></a><nav><button onClick={()=>setContents(!contents)} aria-expanded={contents}>Contents</button><span>EN</span></nav></header>
- {contents&&<aside className="contents"><button onClick={()=>{go(0);setContents(false)}}>02 — The moment</button><button onClick={()=>{go(1);setContents(false)}}>03 — From vague to decisive</button><a href="https://isidoreai.com/lead-with-isidore/en?page=1">Return to the complete brochure</a></aside>}
- <main onKeyDown={e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(0)}}}>
+ return <main onKeyDown={e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(0)}}}>
  <section onWheel={e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&rail.current)rail.current.scrollLeft+=e.deltaX}} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchMove={e=>{if(rail.current){const x=e.touches[0].clientX;rail.current.scrollLeft+=(touch.current-x)*3;touch.current=x}}} className={'stage '+(second?'resolved':'')+(quiet?' quiet':'')} aria-label="Interactive comparison of two executive responses">
  <GlobeBackground paused={quiet}/>
  <div className="stage-head"><span>Practice with Isidore</span></div>
@@ -32,5 +29,5 @@ export default function App() {
  <div className="controls"><div className="attempts">{stops.map(n=><button key={n} className={Number(second)===n?'active':''} onClick={()=>go(n)} aria-pressed={Number(second)===n}>{n?'Page 3':'Page 2'}</button>)}</div></div>
  <div className="scrollrail" ref={rail} tabIndex={0} aria-label="Scroll from Page 2 to Page 3"><div className="scrollspace"><div/><div/></div></div>
  <footer><span>Lead with Isidore™ | Built by CompetitivIA</span></footer>
- </main></>
+ </main>
 }
