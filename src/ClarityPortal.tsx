@@ -40,6 +40,16 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const back=rim.clone();back.position.z=-.21;ring.add(back)
  const bandGeo=new THREE.CylinderGeometry(1.62,1.62,.21,100,1,true)
  const band=new THREE.Mesh(bandGeo,gold);band.rotation.x=Math.PI/2;band.position.z=-.105;ring.add(band)
+ // The handle attaches below the rim and recedes into the scene.
+ const handle=new THREE.Group();handle.position.set(0,-1.57,-.105)
+ const handleDirection=new THREE.Vector3(-.48,-1,-.62).normalize()
+ handle.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),handleDirection);ring.add(handle)
+ const collarGeo=new THREE.CylinderGeometry(.14,.10,.28,32)
+ const collar=new THREE.Mesh(collarGeo,gold);collar.position.y=.12;handle.add(collar)
+ const gripGeo=new THREE.CylinderGeometry(.115,.145,1.1,32)
+ const grip=new THREE.Mesh(gripGeo,gold);grip.position.y=.76;handle.add(grip)
+ const capGeo=new THREE.SphereGeometry(.115,24,12)
+ const cap=new THREE.Mesh(capGeo,gold);cap.scale.y=.55;cap.position.y=1.31;handle.add(cap)
  const glowGeo=new THREE.TorusGeometry(1.62,.025,12,120),glowMat=new THREE.MeshBasicMaterial({color:new THREE.Color(1.3,.65,.08)});const glow=new THREE.Mesh(glowGeo,glowMat);glow.position.z=.045;ring.add(glow)
  const auraGeo=new THREE.TorusGeometry(1.62,.11,12,100),auraMat=new THREE.MeshBasicMaterial({color:0xffb841,transparent:true,opacity:.06,depthWrite:false});ring.add(new THREE.Mesh(auraGeo,auraMat))
  // Layered transparent glow keeps the canvas alpha intact, including at its edges.
@@ -123,7 +133,7 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  renderer.render(scene,camera);css.render(textScene,camera)
  };draw()
  const lost=(e:Event)=>{e.preventDefault();setFallback(true)};renderer.domElement.addEventListener('webglcontextlost',lost)
- return()=>{cancelAnimationFrame(frame);observer.disconnect();fragments.forEach(f=>{f.edge.geometry.dispose();f.edge.material.dispose();f.mesh.geometry.dispose();f.mesh.material.dispose()});chips.forEach(c=>c.geometry.dispose());halos.forEach(h=>{h.geometry.dispose();h.material.dispose()});ringGeo.dispose();bandGeo.dispose();glowGeo.dispose();auraGeo.dispose();gold.dispose();glowMat.dispose();auraMat.dispose();environment.dispose();studioLights.forEach(light=>{light.geometry.dispose();light.material.dispose()});pmrem.dispose();renderer.dispose();renderer.domElement.remove();css.domElement.remove()}
+ return()=>{cancelAnimationFrame(frame);observer.disconnect();fragments.forEach(f=>{f.edge.geometry.dispose();f.edge.material.dispose();f.mesh.geometry.dispose();f.mesh.material.dispose()});chips.forEach(c=>c.geometry.dispose());halos.forEach(h=>{h.geometry.dispose();h.material.dispose()});collarGeo.dispose();gripGeo.dispose();capGeo.dispose();ringGeo.dispose();bandGeo.dispose();glowGeo.dispose();auraGeo.dispose();gold.dispose();glowMat.dispose();auraMat.dispose();environment.dispose();studioLights.forEach(light=>{light.geometry.dispose();light.material.dispose()});pmrem.dispose();renderer.dispose();renderer.domElement.remove();css.domElement.remove()}
  },[])
- return <div className="portal-block"><div ref={host} className="portal-canvas" aria-label="Beveled glass fragments become three polished panels through an amber portal."/>{fallback&&<div className="portal-static"><span>Fragmented thoughts</span><b>◯</b><span>Recommendation<br/>Reason<br/>Constraint</span></div>}</div>
+ return <div className="portal-block"><div ref={host} className="portal-canvas" aria-label="Beveled glass fragments become three polished panels through a gold magnifying-glass frame with a handle pointing downward into the scene."/>{fallback&&<div className="portal-static"><span>Fragmented thoughts</span><b>⚲</b><span>Recommendation<br/>Reason<br/>Constraint</span></div>}</div>
 }
