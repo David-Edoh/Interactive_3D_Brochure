@@ -34,36 +34,6 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const key=new THREE.DirectionalLight(0xffe4b8,4);key.position.set(3,4,5);scene.add(key)
  const blue=new THREE.DirectionalLight(0x9bd4ff,3);blue.position.set(5,2,.4);scene.add(blue)
  const ring=new THREE.Group();scene.add(ring)
- // A translucent energy membrane sits inside the physical gold rim.
- const portalGeo=new THREE.CircleGeometry(1.55,96)
- const portalMat=new THREE.ShaderMaterial({
-  uniforms:{uTime:{value:0}},
-  transparent:true,depthWrite:false,side:THREE.DoubleSide,
-  vertexShader:`varying vec2 vUv;
-   void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-  fragmentShader:`precision highp float;
-   varying vec2 vUv;uniform float uTime;
-   void main(){
-    vec2 p=(vUv-.5)*2.0;
-    float r=length(p),a=atan(p.y,p.x),t=uTime*.24;
-    float edge=1.0-smoothstep(.97,1.0,r);
-    float warp=sin(a*3.0-r*8.0+t)*.12+sin(a*5.0+r*11.0-t*.7)*.06;
-    float spiral=.5+.5*sin(r*24.0-a*3.0+t*2.0+warp*6.0);
-    float filaments=pow(spiral,9.0)*smoothstep(.12,.6,r);
-    float ripple=pow(.5+.5*sin(r*47.0-t*2.5+warp*5.0),14.0);
-    float rim=exp(-pow((r-.955)*34.0,2.0));
-    float haze=(.5+.5*sin(a*2.0+r*9.0-t))*.16;
-    vec3 color=mix(vec3(.008,.025,.10),vec3(.015,.18,.48),smoothstep(.05,.88,r));
-    color+=vec3(.035,.42,.85)*(filaments*.65+ripple*.13+haze);
-    color+=vec3(.25,.8,1.0)*rim*.85;
-    float alpha=(.62+filaments*.18+rim*.18)*edge;
-    gl_FragColor=vec4(color,alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-   }`
- })
- const portal=new THREE.Mesh(portalGeo,portalMat);portal.position.z=-.09;ring.add(portal)
- const portalLight=new THREE.PointLight(0x249dff,2.5,4);portalLight.position.z=.25;ring.add(portalLight)
  const gold=new THREE.MeshStandardMaterial({color:0xeab86d,metalness:1,roughness:.32,envMapIntensity:.35})
  const ringGeo=new THREE.TorusGeometry(1.62,.065,16,120)
  const rim=new THREE.Mesh(ringGeo,gold);ring.add(rim)
@@ -95,7 +65,7 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const chips:THREE.Mesh[]=[]
  for(let i=0;i<7;i++){const geometry=polygon([[-.15,-.05],[.07,-.12],[.21,.04],[.03,.16]]);const chip=new THREE.Mesh(geometry,fragments[0].mesh.material);scene.add(chip);chips.push(chip)}
  const bounds=fragments.map(()=>new THREE.Box3())
- let frame=0,last=-1,lastQuiet=false,portalTick=performance.now()
+ let frame=0,last=-1,lastQuiet=false
  const started=performance.now(),reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)")
  const resize=()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);css.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();last=-1};const observer=new ResizeObserver(resize);observer.observe(el);resize()
  const smooth=(n:number)=>{n=THREE.MathUtils.clamp(n,0,1);return n*n*(3-2*n)}
@@ -103,8 +73,6 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const draw=()=>{
  frame=requestAnimationFrame(draw)
  const quiet=state.current.quiet||reducedMotion.matches
- const now=performance.now(),portalDelta=Math.min((now-portalTick)/1000,.05);portalTick=now
- if(!quiet&&!document.hidden)portalMat.uniforms.uTime.value+=portalDelta
  const p=quiet?(state.current.progress>.35?1:0):state.current.progress
  const changed=last!==p
  if(quiet&&!changed&&lastQuiet===quiet)return
@@ -155,7 +123,7 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  renderer.render(scene,camera);css.render(textScene,camera)
  };draw()
  const lost=(e:Event)=>{e.preventDefault();setFallback(true)};renderer.domElement.addEventListener('webglcontextlost',lost)
- return()=>{cancelAnimationFrame(frame);observer.disconnect();fragments.forEach(f=>{f.edge.geometry.dispose();f.edge.material.dispose();f.mesh.geometry.dispose();f.mesh.material.dispose()});chips.forEach(c=>c.geometry.dispose());halos.forEach(h=>{h.geometry.dispose();h.material.dispose()});portalGeo.dispose();portalMat.dispose();ringGeo.dispose();bandGeo.dispose();glowGeo.dispose();auraGeo.dispose();gold.dispose();glowMat.dispose();auraMat.dispose();environment.dispose();studioLights.forEach(light=>{light.geometry.dispose();light.material.dispose()});pmrem.dispose();renderer.dispose();renderer.domElement.remove();css.domElement.remove()}
+ return()=>{cancelAnimationFrame(frame);observer.disconnect();fragments.forEach(f=>{f.edge.geometry.dispose();f.edge.material.dispose();f.mesh.geometry.dispose();f.mesh.material.dispose()});chips.forEach(c=>c.geometry.dispose());halos.forEach(h=>{h.geometry.dispose();h.material.dispose()});ringGeo.dispose();bandGeo.dispose();glowGeo.dispose();auraGeo.dispose();gold.dispose();glowMat.dispose();auraMat.dispose();environment.dispose();studioLights.forEach(light=>{light.geometry.dispose();light.material.dispose()});pmrem.dispose();renderer.dispose();renderer.domElement.remove();css.domElement.remove()}
  },[])
- return <div className="portal-block"><div ref={host} className="portal-canvas" aria-label="Beveled glass fragments become three polished panels through a swirling blue energy portal with a gold rim."/>{fallback&&<div className="portal-static"><span>Fragmented thoughts</span><b>◯</b><span>Recommendation<br/>Reason<br/>Constraint</span></div>}</div>
+ return <div className="portal-block"><div ref={host} className="portal-canvas" aria-label="Beveled glass fragments become three polished panels through an amber portal."/>{fallback&&<div className="portal-static"><span>Fragmented thoughts</span><b>◯</b><span>Recommendation<br/>Reason<br/>Constraint</span></div>}</div>
 }
