@@ -79,11 +79,11 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  last=p;lastQuiet=quiet
  const seconds=(performance.now()-started)/1000
  const motion=quiet?0:1
- const orderlyBob=Math.sin(seconds*.85)*.055*motion
+ const orderlyBob=Math.sin(seconds*.85)*.10*motion
  ring.position.set(1.5-p*3,0,-.35);ring.rotation.y=-1.03+p*.12
  fragments.forEach(({mesh,edge,label,start,end},i)=>{const t=smooth((p-i*.07)/.78);const shape=smooth((t-.3)/.45)
  if(changed){const attr=mesh.geometry.attributes.position;for(let j=0;j<attr.array.length;j++)attr.array[j]=THREE.MathUtils.lerp(start[j],end[j],shape);attr.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingBox();mesh.material.thickness=THREE.MathUtils.lerp(.28,1.2,shape);edge.geometry.dispose();edge.geometry=new THREE.EdgesGeometry(mesh.geometry,24)}
- mesh.position.set(THREE.MathUtils.lerp(-1.3+(i===1?-.25:.15),.6,t),.95-i*.91,Math.sin(t*Math.PI)*-.65-t*.9)
+ mesh.position.set(THREE.MathUtils.lerp(-1.3+(i===1?-.25:.15),.95,t),.95-i*.91,Math.sin(t*Math.PI)*-.65-t*.9)
  mesh.rotation.set(THREE.MathUtils.lerp(.06-i*.04,0,t),THREE.MathUtils.lerp(i%2?.18:-.2,0,t),(1-t)*[.12,-.14,.08][i])
  // Independent, slow trajectories converge into one aligned floating stack.
  const loose=(1-t)*motion,phase=i*2.37
@@ -105,7 +105,7 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  if(overlap>0){mesh.position.y-=overlap;mesh.updateMatrixWorld();bounds[i].translate(new THREE.Vector3(0,-overlap,0))}
  }
  })
- const centerOffset=.04-(bounds[0].max.y+bounds[2].min.y)/2
+ const centerOffset=.04+smooth(p)*orderlyBob-(bounds[0].max.y+bounds[2].min.y)/2
  fragments.forEach(({mesh,text},i)=>{
  mesh.position.y+=centerOffset;bounds[i].translate(new THREE.Vector3(0,centerOffset,0))
  mesh.updateMatrixWorld();text.position.copy(mesh.localToWorld(new THREE.Vector3(0,0,(mesh.geometry.boundingBox?.max.z??.225)+.02)));text.quaternion.copy(mesh.quaternion)
