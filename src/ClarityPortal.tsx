@@ -50,11 +50,11 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  })
  const lamp=new THREE.PointLight(0xffbc57,8,7);lamp.position.set(1,0,1.5);scene.add(lamp)
  // Both meshes have matching bevel topology. Their actual vertices interpolate from fractured to finished glass.
- const polygon=(points:number[][])=>{const shape=new THREE.Shape();points.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();return new THREE.ExtrudeGeometry(shape,{depth:.18,bevelEnabled:true,bevelThickness:.045,bevelSize:.035,bevelSegments:3,steps:1,curveSegments:1})}
+ const polygon=(points:number[][],depth=.18)=>{const shape=new THREE.Shape();points.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();return new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:.045,bevelSize:.035,bevelSegments:3,steps:1,curveSegments:1})}
  const targetPoints=[[-1.48,-.32],[0,-.32],[1.48,-.32],[1.48,.32],[0,.32],[-1.48,.32]]
  const shardPoints=[[-1.48,-.17],[-.5,-.45],[1.45,-.18],[1.12,.31],[-.48,.48],[-1.35,.2]]
  const fragments=Array.from({length:3},(_,i)=>{
- const g=polygon(shardPoints.map(([x,y])=>[x,y*(1+i*.06)])),target=polygon(targetPoints)
+ const g=polygon(shardPoints.map(([x,y])=>[x,y*(1+i*.06)])),target=polygon(targetPoints,.58)
  const start=Float32Array.from(g.attributes.position.array),end=Float32Array.from(target.attributes.position.array);target.dispose()
  const mat=new THREE.MeshPhysicalMaterial({color:0x17344b,metalness:0,roughness:.055,transparent:true,opacity:.58,transmission:.35,thickness:.28,ior:1.65,specularIntensity:.35,attenuationColor:new THREE.Color(0x8ec6e8),attenuationDistance:5,clearcoat:.2,clearcoatRoughness:.06,envMapIntensity:.6})
  const mesh=new THREE.Mesh(g,mat);scene.add(mesh)
@@ -82,9 +82,9 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const orderlyBob=Math.sin(seconds*.85)*.055*motion
  ring.position.set(1.5-p*3,0,-.35);ring.rotation.y=-1.03+p*.12
  fragments.forEach(({mesh,edge,label,start,end},i)=>{const t=smooth((p-i*.07)/.78);const shape=smooth((t-.3)/.45)
- if(changed){const attr=mesh.geometry.attributes.position;for(let j=0;j<attr.array.length;j++)attr.array[j]=THREE.MathUtils.lerp(start[j],end[j],shape);attr.needsUpdate=true;mesh.geometry.computeVertexNormals();edge.geometry.dispose();edge.geometry=new THREE.EdgesGeometry(mesh.geometry,24)}
+ if(changed){const attr=mesh.geometry.attributes.position;for(let j=0;j<attr.array.length;j++)attr.array[j]=THREE.MathUtils.lerp(start[j],end[j],shape);attr.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingBox();mesh.material.thickness=THREE.MathUtils.lerp(.28,.68,shape);edge.geometry.dispose();edge.geometry=new THREE.EdgesGeometry(mesh.geometry,24)}
  mesh.position.set(THREE.MathUtils.lerp(-1.3+(i===1?-.25:.15),1.15,t),.95-i*.91,Math.sin(t*Math.PI)*-.65)
- mesh.rotation.set((1-t)*(.06-i*.04),THREE.MathUtils.lerp(i%2?.18:-.2,-.09,t),(1-t)*[.12,-.14,.08][i])
+ mesh.rotation.set(THREE.MathUtils.lerp(.06-i*.04,.10,t),THREE.MathUtils.lerp(i%2?.18:-.2,-.38,t),(1-t)*[.12,-.14,.08][i])
  // Independent, slow trajectories converge into one aligned floating stack.
  const loose=(1-t)*motion,phase=i*2.37
  mesh.position.x+=loose*(Math.sin(seconds*(.53+i*.09)+phase)*.075+Math.sin(seconds*.31+phase)*.025)
@@ -108,7 +108,7 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const centerOffset=.04-(bounds[0].max.y+bounds[2].min.y)/2
  fragments.forEach(({mesh,text},i)=>{
  mesh.position.y+=centerOffset;bounds[i].translate(new THREE.Vector3(0,centerOffset,0))
- mesh.updateMatrixWorld();text.position.copy(mesh.localToWorld(new THREE.Vector3(0,0,.245)));text.quaternion.copy(mesh.quaternion)
+ mesh.updateMatrixWorld();text.position.copy(mesh.localToWorld(new THREE.Vector3(0,0,(mesh.geometry.boundingBox?.max.z??.225)+.02)));text.quaternion.copy(mesh.quaternion)
  })
  // Small debris stays in separate lanes above and below the thought panels.
  chips.forEach((chip,i)=>{
