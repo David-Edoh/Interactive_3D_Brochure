@@ -21,3 +21,23 @@ main{padding-top:30px}.intro{top:105px}.intro h1{font-size:54px;max-width:390px;
 .intro-heading{display:grid;min-block-size:2lh}
 .intro-heading>span{grid-area:1/1;align-self:start}
 .intro-heading>span[aria-hidden="true"]{visibility:hidden}
+
+/* Keep the mobile comparison together; the illustration supports the dialogue. */
+@media(max-width:800px){
+ .stage{padding:16px 20px 38px}
+ .stage-head{padding-bottom:10px}
+ .intro{margin-top:14px}
+ .intro h1{font-size:30px;line-height:1.06}
+ .intro-heading{min-block-size:0}
+ .portal-canvas{height:120px}
+ .portal-static{inset:8px 10px;font-size:11px;gap:8px}
+ .portal-static b{font-size:40px}
+ .conversation{margin-top:0;margin-bottom:12px}
+ .objection{margin:12px 0 16px;font-size:26px}
+ .answer{padding:14px;min-height:0}
+ .answer-layers{min-height:0}
+ .answer-copy{font-size:24px;margin:12px 0 0}
+ .answer-copy span{margin:8px 0}
+ .stage-bottom{bottom:12px;padding-top:8px}
+ .controls{padding:8px 0}
+}
