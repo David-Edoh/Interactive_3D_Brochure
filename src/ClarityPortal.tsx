@@ -38,14 +38,14 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const fragments=Array.from({length:3},(_,i)=>{
  const g=polygon(shardPoints.map(([x,y])=>[x,y*(1+i*.06)])),target=polygon(targetPoints)
  const start=Float32Array.from(g.attributes.position.array),end=Float32Array.from(target.attributes.position.array);target.dispose()
- const mat=new THREE.MeshPhysicalMaterial({color:0xe5f4ff,metalness:0,roughness:.055,transmission:.96,thickness:.28,ior:1.5,attenuationColor:new THREE.Color(0x5b9bbd),attenuationDistance:3.5,clearcoat:1,clearcoatRoughness:.025,envMapIntensity:.65})
+ const mat=new THREE.MeshPhysicalMaterial({color:0xe5f4ff,metalness:0,roughness:.025,transparent:true,opacity:.64,transmission:1,thickness:.28,ior:1.5,attenuationColor:new THREE.Color(0x5b9bbd),attenuationDistance:3.5,clearcoat:1,clearcoatRoughness:.025,envMapIntensity:.9})
  const mesh=new THREE.Mesh(g,mat);scene.add(mesh)
  const label=document.createElement('div');label.className='glass-label';const text=new CSS3DObject(label);text.scale.setScalar(.004);textScene.add(text)
  return {mesh,label,text,start,end}
  })
  const chips:THREE.Mesh[]=[]
  for(let i=0;i<7;i++){const geometry=polygon([[-.15,-.05],[.07,-.12],[.21,.04],[.03,.16]]);const chip=new THREE.Mesh(geometry,fragments[0].mesh.material);scene.add(chip);chips.push(chip)}
- const floorGeo=new THREE.PlaneGeometry(15,10),floor=new Reflector(floorGeo,{textureWidth:512,textureHeight:512,color:0x071421,clipBias:.003});floor.rotation.x=-Math.PI/2;floor.position.y=-1.95;scene.add(floor)
+ const floorGeo=new THREE.PlaneGeometry(15,10),floor=new Reflector(floorGeo,{textureWidth:512,textureHeight:512,color:0x071421,clipBias:.003});floor.rotation.x=-Math.PI/2;floor.position.y=-1.95;(floor.material as THREE.Material).transparent=true;(floor.material as THREE.Material).opacity=.24;scene.add(floor)
  let frame=0,last=-1
  const resize=()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);css.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();last=-1};const observer=new ResizeObserver(resize);observer.observe(el);resize()
  const smooth=(n:number)=>{n=THREE.MathUtils.clamp(n,0,1);return n*n*(3-2*n)}
