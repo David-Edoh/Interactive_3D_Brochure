@@ -13,20 +13,7 @@ main{padding-top:30px}.intro{top:105px}.intro h1{font-size:54px;max-width:390px;
 .answer-top .answer-identity{display:flex;align-items:center;gap:11px;color:#bacbdd}
 .user-avatar{width:32px;height:32px;flex-basis:32px;object-fit:cover}
 
-/* The supplied connected globe sits behind the entire rehearsal surface. */
-body{background:#090d0d;color:#f7f0df}
-header{background:#0c1010;border-bottom-color:#e7c58a26}
-.brand,nav button{color:#f7f0df}
-.stage{background:#090d0d;box-shadow:0 18px 60px #0005}
-.stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(90deg,#090d0df2 0%,#090d0d9c 36%,#090d0d52 72%,#090d0d26),url('/images/connected-globe.jpeg');background-repeat:no-repeat;background-size:100% 100%,auto 155%;background-position:center,right 44%}
-.stage-head,.stage-bottom{border-color:#e7c58a35;color:#d3ccbd}
-.answer{background:linear-gradient(125deg,#121b1bef,#0c1414ed);border-color:#e7c58a45;box-shadow:0 18px 45px #0005}
-.answer-top .answer-identity{color:#ddd3be}
-.attempts{border-color:#e7c58a40}
-.attempts button{color:#bfb7a6}
-.attempts button.active{background:#e9b45c;color:#121710}
-.scrollrail{scrollbar-color:#c59751 #202626}
-footer{color:#a7a89e}
-.contents{background:#171e1d;color:#f7f0df;border:1px solid #e7c58a35}
-.contents button{color:inherit}
-@media(max-width:800px){.stage::before{background-image:linear-gradient(180deg,#090d0d8c,#090d0d70 40%,#090d0dc4),url('/images/connected-globe.jpeg');background-size:100% 100%,auto 115%;background-position:center,62% center}.controls{background:#090d0df5}}
+/* Connected globe on the left, within the original navy palette. */
+.stage{background:radial-gradient(ellipse at 95% 80%,#164775 0,transparent 56%),#061a35}
+.stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(90deg,#061a3540 0%,#061a3580 32%,#061a35ed 59%,#061a35 76%),url('/images/connected-globe.jpeg');background-repeat:no-repeat;background-size:100% 100%,auto 150%;background-position:center,left 44%;opacity:.65;background-blend-mode:normal,luminosity;background-color:#061a35;mask-image:linear-gradient(90deg,#000 45%,transparent 85%)}
+@media(max-width:800px){.stage::before{background-size:100% 100%,auto 100%;background-position:center,left top;opacity:.5;mask-image:linear-gradient(180deg,#000 35%,transparent 90%)}}
