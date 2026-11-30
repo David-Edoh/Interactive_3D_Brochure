@@ -1,6 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
 import * as THREE from 'three'
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {CSS3DRenderer,CSS3DObject} from 'three/addons/renderers/CSS3DRenderer.js'
 
 export default function ClarityPortal({progress,quiet}:{progress:number;quiet:boolean}){
@@ -16,7 +15,21 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const scene=new THREE.Scene(),textScene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(31,1,.1,60)
  scene.background=null;
  camera.position.set(0,1.35,11.5);camera.lookAt(0,0,0)
- const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),environment=pmrem.fromScene(room,.03);scene.environment=environment.texture
+ // Dark studio with bright softboxes: reflected light gives the clear glass
+ // readable highlights without adding any visible canvas background.
+ const pmrem=new THREE.PMREMGenerator(renderer),room=new THREE.Scene()
+ room.background=new THREE.Color(0x030b19)
+ const softboxes=[
+ {position:[.5,0,6],size:[.35,8],color:0xffffff,intensity:18},
+ {position:[-3,2,5],size:[1.1,7],color:0xc2eaff,intensity:9},
+ {position:[4,1,3],size:[.55,6],color:0xffcc77,intensity:12},
+ {position:[0,4,2],size:[7,.5],color:0xffffff,intensity:7},
+ ]
+ const studioLights=softboxes.map(({position,size,color,intensity})=>{
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size[0],size[1]),new THREE.MeshBasicMaterial({color:new THREE.Color(color).multiplyScalar(intensity),side:THREE.DoubleSide}))
+ mesh.position.set(position[0],position[1],position[2]);mesh.lookAt(0,0,0);room.add(mesh);return mesh
+ })
+ const environment=pmrem.fromScene(room,.015);scene.environment=environment.texture
  scene.add(new THREE.HemisphereLight(0xcce8ff,0x152538,1.1))
  const key=new THREE.DirectionalLight(0xffe4b8,4);key.position.set(3,4,5);scene.add(key)
  const blue=new THREE.DirectionalLight(0x9bd4ff,3);blue.position.set(-4,2,3);scene.add(blue)
@@ -43,10 +56,11 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const fragments=Array.from({length:3},(_,i)=>{
  const g=polygon(shardPoints.map(([x,y])=>[x,y*(1+i*.06)])),target=polygon(targetPoints)
  const start=Float32Array.from(g.attributes.position.array),end=Float32Array.from(target.attributes.position.array);target.dispose()
- const mat=new THREE.MeshPhysicalMaterial({color:0xe5f4ff,metalness:0,roughness:.025,transparent:true,opacity:.64,transmission:1,thickness:.28,ior:1.5,attenuationColor:new THREE.Color(0x5b9bbd),attenuationDistance:3.5,clearcoat:1,clearcoatRoughness:.025,envMapIntensity:.9})
+ const mat=new THREE.MeshPhysicalMaterial({color:0x17344b,metalness:.15,roughness:.018,transparent:true,opacity:.58,transmission:.35,thickness:.28,ior:1.65,specularIntensity:1,attenuationColor:new THREE.Color(0x8ec6e8),attenuationDistance:5,clearcoat:1,clearcoatRoughness:.008,envMapIntensity:4})
  const mesh=new THREE.Mesh(g,mat);scene.add(mesh)
+ const edge=new THREE.LineSegments(new THREE.EdgesGeometry(g,24),new THREE.LineBasicMaterial({color:0xb8e6ff,transparent:true,opacity:.42}));mesh.add(edge)
  const label=document.createElement('div');label.className='glass-label';const text=new CSS3DObject(label);text.scale.setScalar(.004);textScene.add(text)
- return {mesh,label,text,start,end}
+ return {mesh,edge,label,text,start,end}
  })
  const chips:THREE.Mesh[]=[]
  for(let i=0;i<7;i++){const geometry=polygon([[-.15,-.05],[.07,-.12],[.21,.04],[.03,.16]]);const chip=new THREE.Mesh(geometry,fragments[0].mesh.material);scene.add(chip);chips.push(chip)}
@@ -55,9 +69,9 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const smooth=(n:number)=>{n=THREE.MathUtils.clamp(n,0,1);return n*n*(3-2*n)}
  const before=['I think…','The options…','The right one…'],after=['Recommendation','Reason','Constraint']
  const draw=()=>{frame=requestAnimationFrame(draw);const p=state.current.quiet?(state.current.progress>.35?1:0):state.current.progress;if(last===p)return;last=p
- ring.position.set(1.5-p*3,0,-.35);ring.rotation.y=-.45+p*.85
- fragments.forEach(({mesh,label,text,start,end},i)=>{const t=smooth((p-i*.07)/.78);const shape=smooth((t-.3)/.45)
- const attr=mesh.geometry.attributes.position;for(let j=0;j<attr.array.length;j++)attr.array[j]=THREE.MathUtils.lerp(start[j],end[j],shape);attr.needsUpdate=true;mesh.geometry.computeVertexNormals()
+ ring.position.set(1.5-p*3,0,-.35);ring.rotation.y=-1.03+p*.12
+ fragments.forEach(({mesh,edge,label,text,start,end},i)=>{const t=smooth((p-i*.07)/.78);const shape=smooth((t-.3)/.45)
+ const attr=mesh.geometry.attributes.position;for(let j=0;j<attr.array.length;j++)attr.array[j]=THREE.MathUtils.lerp(start[j],end[j],shape);attr.needsUpdate=true;mesh.geometry.computeVertexNormals();edge.geometry.dispose();edge.geometry=new THREE.EdgesGeometry(mesh.geometry,24)
  mesh.position.set(THREE.MathUtils.lerp(-1.3+(i===1?-.25:.15),1.15,t),.95-i*.91,Math.sin(t*Math.PI)*-.65)
  mesh.rotation.set((1-t)*(.06-i*.04),THREE.MathUtils.lerp(i%2?.18:-.2,-.09,t),(1-t)*[.12,-.14,.08][i])
  mesh.updateMatrixWorld();text.position.copy(mesh.localToWorld(new THREE.Vector3(0,0,.245)));text.quaternion.copy(mesh.quaternion)
@@ -67,7 +81,7 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  renderer.render(scene,camera);css.render(textScene,camera)
  };draw()
  const lost=(e:Event)=>{e.preventDefault();setFallback(true)};renderer.domElement.addEventListener('webglcontextlost',lost)
- return()=>{cancelAnimationFrame(frame);observer.disconnect();fragments.forEach(f=>{f.mesh.geometry.dispose();f.mesh.material.dispose()});chips.forEach(c=>c.geometry.dispose());halos.forEach(h=>{h.geometry.dispose();h.material.dispose()});ringGeo.dispose();bandGeo.dispose();glowGeo.dispose();auraGeo.dispose();gold.dispose();glowMat.dispose();auraMat.dispose();environment.dispose();room.dispose();pmrem.dispose();renderer.dispose();renderer.domElement.remove();css.domElement.remove()}
+ return()=>{cancelAnimationFrame(frame);observer.disconnect();fragments.forEach(f=>{f.edge.geometry.dispose();f.edge.material.dispose();f.mesh.geometry.dispose();f.mesh.material.dispose()});chips.forEach(c=>c.geometry.dispose());halos.forEach(h=>{h.geometry.dispose();h.material.dispose()});ringGeo.dispose();bandGeo.dispose();glowGeo.dispose();auraGeo.dispose();gold.dispose();glowMat.dispose();auraMat.dispose();environment.dispose();studioLights.forEach(light=>{light.geometry.dispose();light.material.dispose()});pmrem.dispose();renderer.dispose();renderer.domElement.remove();css.domElement.remove()}
  },[])
  return <div className="portal-block"><div ref={host} className="portal-canvas" aria-label="Beveled glass fragments become three polished panels through an amber portal."/>{fallback&&<div className="portal-static"><span>Fragmented thoughts</span><b>◯</b><span>Recommendation<br/>Reason<br/>Constraint</span></div>}</div>
 }
