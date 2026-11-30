@@ -1,0 +1,2 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Caslon+Display&display=swap');
+*{box-sizing:border-box}body{margin:0;background:#eeece6;color:#10243b;font-family:'DM Sans',sans-serif}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #f5a916;outline-offset:4px}button{min-height:44px}a{color:inherit}button:hover{filter:brightness(1.12)}button:active{transform:translateY(1px)}
