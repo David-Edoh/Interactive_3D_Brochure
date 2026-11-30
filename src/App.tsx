@@ -18,7 +18,6 @@ export default function App() {
  {contents&&<aside className="contents"><button onClick={()=>{go(0);setContents(false)}}>02 — The moment</button><button onClick={()=>{go(1);setContents(false)}}>03 — From vague to decisive</button><a href="https://isidoreai.com/lead-with-isidore/en?page=1">Return to the complete brochure</a></aside>}
  <main onKeyDown={e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(0)}}}>
  <section onWheel={e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&rail.current)rail.current.scrollLeft+=e.deltaX}} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchMove={e=>{if(rail.current){const x=e.touches[0].clientX;rail.current.scrollLeft+=(touch.current-x)*3;touch.current=x}}} className={'stage '+(second?'resolved':'')+(quiet?' quiet':'')} aria-label="Interactive comparison of two executive responses">
- <div className="architecture" aria-hidden="true"><div/><div/><div/><div/><div/></div>
  <div className="stage-head"><span>Practice with Isidore</span></div>
  <div className="intro"><h1>{second?'A clearer position.':'From thought to clarity.'}</h1><ClarityPortal progress={progress} quiet={quiet}/></div>
  <div className="conversation">
