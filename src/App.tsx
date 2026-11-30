@@ -8,7 +8,6 @@ export default function App() {
  const touch=useRef(0)
  const [progress,setProgress]=useState(0)
  const [quiet,setQuiet]=useState(false)
- const [compare,setCompare]=useState(false)
  const [contents,setContents]=useState(false)
  const second=progress>.35
  const phase=quiet?(second?1:0):Math.min(1,Math.max(0,(progress-.15)/.8))
@@ -29,8 +28,8 @@ export default function App() {
  </div>
  <div className="stage-bottom"><span/><span>{second?'03':'02'} / 07</span></div>
  </section>
- <div className="controls"><div className="hint">Swipe to transform</div><div className="attempts">{stops.map(n=><button key={n} className={Number(second)===n?'active':''} onClick={()=>go(n)} aria-pressed={Number(second)===n}>{n?'Page 3':'Page 2'}</button>)}</div><button className="next" onClick={()=>second?setCompare(true):go(1)}>{second?'Compare both answers':'Go to Page 3'} <span aria-hidden="true">↗</span></button></div>
+ <div className="controls"><div className="attempts">{stops.map(n=><button key={n} className={Number(second)===n?'active':''} onClick={()=>go(n)} aria-pressed={Number(second)===n}>{n?'Page 3':'Page 2'}</button>)}</div>{!second&&<button className="next" onClick={()=>go(1)}>Go to Page 3 <span aria-hidden="true">↗</span></button>}</div>
  <div className="scrollrail" ref={rail} tabIndex={0} aria-label="Scroll from Page 2 to Page 3"><div className="scrollspace"><div/><div/></div></div>
  <footer><span>Lead with Isidore™ | Built by CompetitivIA</span></footer>
- </main>{compare&&<div className="overlay" onKeyDown={e=>{if(e.key==='Escape')setCompare(false)}} role="dialog" aria-modal="true" aria-label="Compare Page 2 and Page 3"><div className="comparison"><button autoFocus className="close" onClick={()=>setCompare(false)}>Close ×</button><p className="eyebrow">The same objection. Two responses.</p><h2>What changed?</h2><div className="compare-grid"><article><h3>Page 2</h3><p>“We looked at the options carefully, and I think this is the right one.”</p></article><article><h3>Page 3</h3><p>“I recommend launching in phases. It protects margin, and it’s the only rollout we can staff this quarter.”</p></article></div><button className="next" onClick={()=>{setCompare(false);go(0)}}>Return to Page 2</button></div></div>}</>
+ </main></>
 }
