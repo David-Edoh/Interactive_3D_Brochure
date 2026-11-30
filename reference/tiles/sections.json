@@ -5,8 +5,8 @@
    "width": 390,
    "height": 844,
    "navH": 0,
-   "scrollHeight": 1234,
-   "screens": 1.46,
+   "scrollHeight": 1204,
+   "screens": 1.43,
    "sections": [
     {
      "n": 1,
@@ -30,9 +30,9 @@
      "id": "",
      "cls": "stage ",
      "top": 130,
-     "h": 893,
-     "hScreens": 1.06,
-     "offGrid": 49,
+     "h": 925,
+     "hScreens": 1.1,
+     "offGrid": 81,
      "tiles": [
       {
        "file": "mobile-sec-02-a.jpg",
@@ -40,7 +40,7 @@
       },
       {
        "file": "mobile-sec-02-b.jpg",
-       "scrollY": 179
+       "scrollY": 211
       }
      ]
     },
@@ -49,16 +49,16 @@
      "tag": "div",
      "id": "",
      "cls": "controls",
-     "top": 1023,
-     "h": 140,
-     "hScreens": 0.17,
-     "offGrid": 140,
+     "top": 766,
+     "h": 78,
+     "hScreens": 0.09,
+     "offGrid": 78,
      "tiles": [
       {
        "file": "mobile-sec-03-a.jpg",
-       "scrollY": 390,
-       "cutTop": 633,
-       "height": 140
+       "scrollY": 360,
+       "cutTop": 406,
+       "height": 78
       }
      ]
     },
@@ -67,14 +67,14 @@
      "tag": "footer",
      "id": "",
      "cls": "",
-     "top": 1181,
+     "top": 1151,
      "h": 53,
      "hScreens": 0.06,
      "offGrid": 53,
      "tiles": [
       {
        "file": "mobile-sec-04-a.jpg",
-       "scrollY": 390,
+       "scrollY": 360,
        "cutTop": 791,
        "height": 53
       }
@@ -84,5 +84,5 @@
    "consoleErrors": []
   }
  },
- "at": "2026-11-30T09:37:29.906Z"
+ "at": "2026-11-30T09:42:09.891Z"
 }
