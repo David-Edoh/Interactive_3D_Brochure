@@ -34,18 +34,18 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const key=new THREE.DirectionalLight(0xffe4b8,4);key.position.set(3,4,5);scene.add(key)
  const blue=new THREE.DirectionalLight(0x9bd4ff,3);blue.position.set(-4,2,3);scene.add(blue)
  const ring=new THREE.Group();scene.add(ring)
- const gold=new THREE.MeshStandardMaterial({color:0xeab86d,metalness:1,roughness:.18,envMapIntensity:1.5})
+ const gold=new THREE.MeshStandardMaterial({color:0xeab86d,metalness:1,roughness:.32,envMapIntensity:.35})
  const ringGeo=new THREE.TorusGeometry(1.62,.065,16,120)
  const rim=new THREE.Mesh(ringGeo,gold);ring.add(rim)
  const back=rim.clone();back.position.z=-.21;ring.add(back)
  const bandGeo=new THREE.CylinderGeometry(1.62,1.62,.21,100,1,true)
  const band=new THREE.Mesh(bandGeo,gold);band.rotation.x=Math.PI/2;band.position.z=-.105;ring.add(band)
- const glowGeo=new THREE.TorusGeometry(1.62,.025,12,120),glowMat=new THREE.MeshBasicMaterial({color:new THREE.Color(5,2.8,.45)});const glow=new THREE.Mesh(glowGeo,glowMat);glow.position.z=.045;ring.add(glow)
+ const glowGeo=new THREE.TorusGeometry(1.62,.025,12,120),glowMat=new THREE.MeshBasicMaterial({color:new THREE.Color(1.3,.65,.08)});const glow=new THREE.Mesh(glowGeo,glowMat);glow.position.z=.045;ring.add(glow)
  const auraGeo=new THREE.TorusGeometry(1.62,.11,12,100),auraMat=new THREE.MeshBasicMaterial({color:0xffb841,transparent:true,opacity:.06,depthWrite:false});ring.add(new THREE.Mesh(auraGeo,auraMat))
  // Layered transparent glow keeps the canvas alpha intact, including at its edges.
  const halos=Array.from({length:12},(_,i)=>{
  const geometry=new THREE.TorusGeometry(1.62,.035+i*.016,12,120)
- const material=new THREE.MeshBasicMaterial({color:0xffb52b,transparent:true,opacity:.035*(1-i/14),blending:THREE.AdditiveBlending,depthWrite:false})
+ const material=new THREE.MeshBasicMaterial({color:0xffb52b,transparent:true,opacity:.018*(1-i/14),blending:THREE.AdditiveBlending,depthWrite:false})
  const mesh=new THREE.Mesh(geometry,material);mesh.position.z=.04;ring.add(mesh);return mesh
  })
  const lamp=new THREE.PointLight(0xffbc57,8,7);lamp.position.set(1,0,1.5);scene.add(lamp)
@@ -56,7 +56,7 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const fragments=Array.from({length:3},(_,i)=>{
  const g=polygon(shardPoints.map(([x,y])=>[x,y*(1+i*.06)])),target=polygon(targetPoints)
  const start=Float32Array.from(g.attributes.position.array),end=Float32Array.from(target.attributes.position.array);target.dispose()
- const mat=new THREE.MeshPhysicalMaterial({color:0x17344b,metalness:.15,roughness:.018,transparent:true,opacity:.58,transmission:.35,thickness:.28,ior:1.65,specularIntensity:1,attenuationColor:new THREE.Color(0x8ec6e8),attenuationDistance:5,clearcoat:1,clearcoatRoughness:.008,envMapIntensity:2})
+ const mat=new THREE.MeshPhysicalMaterial({color:0x17344b,metalness:0,roughness:.055,transparent:true,opacity:.58,transmission:.35,thickness:.28,ior:1.65,specularIntensity:.35,attenuationColor:new THREE.Color(0x8ec6e8),attenuationDistance:5,clearcoat:.2,clearcoatRoughness:.06,envMapIntensity:.6})
  const mesh=new THREE.Mesh(g,mat);scene.add(mesh)
  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(g,24),new THREE.LineBasicMaterial({color:0xb8e6ff,transparent:true,opacity:.21}));mesh.add(edge)
  const label=document.createElement('div');label.className='glass-label';const text=new CSS3DObject(label);text.scale.setScalar(.004);textScene.add(text)
