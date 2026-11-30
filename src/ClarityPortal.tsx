@@ -40,9 +40,10 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  const back=rim.clone();back.position.z=-.21;ring.add(back)
  const bandGeo=new THREE.CylinderGeometry(1.62,1.62,.21,100,1,true)
  const band=new THREE.Mesh(bandGeo,gold);band.rotation.x=Math.PI/2;band.position.z=-.105;ring.add(band)
- // The handle attaches below the rim and recedes into the scene.
+ // Keep the handle on the lens's vertical diameter and in its center plane.
+ // The ring group supplies the perspective to both pieces as one rigid object.
  const handle=new THREE.Group();handle.position.set(0,-1.57,-.105)
- const handleDirection=new THREE.Vector3(-.48,-1,-.62).normalize()
+ const handleDirection=new THREE.Vector3(0,-1,0)
  handle.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),handleDirection);ring.add(handle)
  const collarGeo=new THREE.CylinderGeometry(.14,.10,.28,32)
  const collar=new THREE.Mesh(collarGeo,gold);collar.position.y=.12;handle.add(collar)
