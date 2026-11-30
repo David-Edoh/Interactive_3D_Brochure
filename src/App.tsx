@@ -21,7 +21,7 @@ export default function App() {
  <section onWheel={e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&rail.current)rail.current.scrollLeft+=e.deltaX}} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchMove={e=>{if(rail.current){const x=e.touches[0].clientX;rail.current.scrollLeft+=(touch.current-x)*3;touch.current=x}}} className={'stage '+(second?'resolved':'')+(quiet?' quiet':'')} aria-label="Interactive comparison of two executive responses">
  <GlobeBackground paused={quiet}/>
  <div className="stage-head"><span>Practice with Isidore</span></div>
- <div className="intro"><h1>{second?'A clearer position.':'From thought to clarity.'}</h1><ClarityPortal progress={progress} quiet={quiet}/></div>
+ <div className="intro"><h1 className="intro-heading"><span aria-hidden={second}>From thought to clarity.</span><span aria-hidden={!second}>A clearer position.</span></h1><ClarityPortal progress={progress} quiet={quiet}/></div>
  <div className="conversation">
  <div className="speaker"><span className="speaker-avatar isidore-avatar"><img src="/images/isidore-character.png" alt="Isidore" /></span><div><strong>Isidore</strong></div></div>
  <blockquote className="objection">“I’m not convinced.<br/>Why launch in phases now?”</blockquote>
