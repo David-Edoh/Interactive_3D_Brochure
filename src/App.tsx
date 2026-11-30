@@ -28,7 +28,7 @@ export default function App() {
  </div>
  <div className="stage-bottom"><span/><span>{second?'03':'02'} / 07</span></div>
  </section>
- <div className="controls"><div className="attempts">{stops.map(n=><button key={n} className={Number(second)===n?'active':''} onClick={()=>go(n)} aria-pressed={Number(second)===n}>{n?'Page 3':'Page 2'}</button>)}</div>{!second&&<button className="next" onClick={()=>go(1)}>Go to Page 3 <span aria-hidden="true">↗</span></button>}</div>
+ <div className="controls"><div className="attempts">{stops.map(n=><button key={n} className={Number(second)===n?'active':''} onClick={()=>go(n)} aria-pressed={Number(second)===n}>{n?'Page 3':'Page 2'}</button>)}</div></div>
  <div className="scrollrail" ref={rail} tabIndex={0} aria-label="Scroll from Page 2 to Page 3"><div className="scrollspace"><div/><div/></div></div>
  <footer><span>Lead with Isidore™ | Built by CompetitivIA</span></footer>
  </main></>
