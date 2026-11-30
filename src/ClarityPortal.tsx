@@ -99,7 +99,7 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  // Keep a real world-space gap between moving solids, including their bevels.
  // Recenter the resolved stack so separation does not drift the composition.
  fragments.forEach(({mesh},i)=>{
- bounds[i].setFromObject(mesh)
+ bounds[i].setFromObject(mesh,true)
  if(i>0){
  const overlap=bounds[i].max.y+.14-bounds[i-1].min.y
  if(overlap>0){mesh.position.y-=overlap;mesh.updateMatrixWorld();bounds[i].translate(new THREE.Vector3(0,-overlap,0))}
