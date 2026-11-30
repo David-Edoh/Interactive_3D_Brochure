@@ -64,20 +64,38 @@ export default function ClarityPortal({progress,quiet}:{progress:number;quiet:bo
  })
  const chips:THREE.Mesh[]=[]
  for(let i=0;i<7;i++){const geometry=polygon([[-.15,-.05],[.07,-.12],[.21,.04],[.03,.16]]);const chip=new THREE.Mesh(geometry,fragments[0].mesh.material);scene.add(chip);chips.push(chip)}
- let frame=0,last=-1
+ let frame=0,last=-1,lastQuiet=false
+ const started=performance.now(),reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)")
  const resize=()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);css.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();last=-1};const observer=new ResizeObserver(resize);observer.observe(el);resize()
  const smooth=(n:number)=>{n=THREE.MathUtils.clamp(n,0,1);return n*n*(3-2*n)}
  const before=['I think…','The options…','The right one…'],after=['Recommendation','Reason','Constraint']
- const draw=()=>{frame=requestAnimationFrame(draw);const p=state.current.quiet?(state.current.progress>.35?1:0):state.current.progress;if(last===p)return;last=p
+ const draw=()=>{
+ frame=requestAnimationFrame(draw)
+ const quiet=state.current.quiet||reducedMotion.matches
+ const p=quiet?(state.current.progress>.35?1:0):state.current.progress
+ const changed=last!==p
+ if(quiet&&!changed&&lastQuiet===quiet)return
+ last=p;lastQuiet=quiet
+ const seconds=(performance.now()-started)/1000
+ const motion=quiet?0:1
+ const orderlyBob=Math.sin(seconds*.85)*.055*motion
  ring.position.set(1.5-p*3,0,-.35);ring.rotation.y=-1.03+p*.12
  fragments.forEach(({mesh,edge,label,text,start,end},i)=>{const t=smooth((p-i*.07)/.78);const shape=smooth((t-.3)/.45)
- const attr=mesh.geometry.attributes.position;for(let j=0;j<attr.array.length;j++)attr.array[j]=THREE.MathUtils.lerp(start[j],end[j],shape);attr.needsUpdate=true;mesh.geometry.computeVertexNormals();edge.geometry.dispose();edge.geometry=new THREE.EdgesGeometry(mesh.geometry,24)
+ if(changed){const attr=mesh.geometry.attributes.position;for(let j=0;j<attr.array.length;j++)attr.array[j]=THREE.MathUtils.lerp(start[j],end[j],shape);attr.needsUpdate=true;mesh.geometry.computeVertexNormals();edge.geometry.dispose();edge.geometry=new THREE.EdgesGeometry(mesh.geometry,24)}
  mesh.position.set(THREE.MathUtils.lerp(-1.3+(i===1?-.25:.15),1.15,t),.95-i*.91,Math.sin(t*Math.PI)*-.65)
  mesh.rotation.set((1-t)*(.06-i*.04),THREE.MathUtils.lerp(i%2?.18:-.2,-.09,t),(1-t)*[.12,-.14,.08][i])
+ // Independent, slow trajectories converge into one aligned floating stack.
+ const loose=(1-t)*motion,phase=i*2.37
+ mesh.position.x+=loose*(Math.sin(seconds*(.53+i*.09)+phase)*.075+Math.sin(seconds*.31+phase)*.025)
+ mesh.position.y+=loose*Math.sin(seconds*(.72+i*.11)+phase)*.105+t*orderlyBob
+ mesh.position.z+=loose*Math.sin(seconds*.48+phase)*.07
+ mesh.rotation.x+=loose*Math.sin(seconds*.57+phase)*.025
+ mesh.rotation.y+=loose*Math.sin(seconds*.43+phase)*.035
+ mesh.rotation.z+=loose*Math.sin(seconds*.61+phase)*.025
  mesh.updateMatrixWorld();text.position.copy(mesh.localToWorld(new THREE.Vector3(0,0,.245)));text.quaternion.copy(mesh.quaternion)
  label.textContent=t>.55?after[i]:before[i];label.style.opacity=String(1-Math.sin(t*Math.PI)**12*.9)
  })
- chips.forEach((chip,i)=>{chip.position.set(-2.6+(i%3)*1.5+p*3,1.65-Math.floor(i/3)*1.65,-.1);chip.rotation.set(i*.4,i*.7,i*.9);chip.scale.setScalar(Math.max(.001,1-smooth(p*1.7)))})
+ chips.forEach((chip,i)=>{chip.position.set(-2.6+(i%3)*1.5+p*3,1.65-Math.floor(i/3)*1.65,-.1);chip.position.y+=motion*Math.sin(seconds*(.65+i*.06)+i*1.7)*.12;chip.position.x+=motion*Math.sin(seconds*.45+i*2.1)*.065;chip.rotation.set(i*.4+motion*Math.sin(seconds*.4+i)*.08,i*.7,i*.9+motion*Math.sin(seconds*.5+i)*.09);chip.scale.setScalar(Math.max(.001,1-smooth(p*1.7)))})
  renderer.render(scene,camera);css.render(textScene,camera)
  };draw()
  const lost=(e:Event)=>{e.preventDefault();setFallback(true)};renderer.domElement.addEventListener('webglcontextlost',lost)
